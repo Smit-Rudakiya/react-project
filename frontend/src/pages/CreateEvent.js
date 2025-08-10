@@ -22,9 +22,21 @@ function CreateEvent() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        
+        const username = localStorage.getItem("user"); 
+
+        if (!username) {
+            alert("You need to be logged in to create an event!");
+            return;
+        }
+
+        // Add username to formData before sending it to the API
+        const eventData = { ...formData, username };
+        // console.log("Submitting event:", eventData);
+
 
         try {
-            const event = await createEvent(formData);  // Call the API function
+            const event = await createEvent(eventData);  // Call the API function
             console.log('Event created successfully:', event);
             alert("Event created successfully!");
         } catch (error) {

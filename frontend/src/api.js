@@ -46,3 +46,35 @@ export const sendConfirmationSMS = async (phone, eventTitle, eventDate) => {
     throw err;
   }
 };
+
+
+//dashboard
+export const getDashboardData = async (username) => {
+  try {
+    const res = await axios.get(`${API_URL}/dashboard/${username}`);
+    return res.data;
+  } catch (err) {
+    console.error('Error fetching dashboard data:', err);
+    throw err;
+  }
+};
+
+export const deleteEvent = (id) =>
+  axios.delete(`${API_URL}/events/${id}`);
+
+export const updateEvent = (id, data) =>
+  axios.put(`${API_URL}/events/${id}`, data);
+
+export const joinEvent = async (eventId, user) => {
+  try {
+    const response = await axios.post(
+      `http://localhost:5000/api/events/${eventId}/join`,
+      { user } // or any other data required
+    );
+    console.log(response.data);
+    return response.data; // Optional: return the response data if you need to use it later
+  } catch (error) {
+    console.error('Error joining event:', error.response || error.message);
+    throw error; // Re-throw the error to handle it in the component
+  }
+};

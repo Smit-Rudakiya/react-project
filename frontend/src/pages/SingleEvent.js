@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams,useNavigate } from "react-router-dom";
-import { getEvents,sendConfirmationSMS } from "../api"; 
+import { getEvents,sendConfirmationSMS,joinEvent } from "../api"; 
 import "./singleEvent.css"; 
 
 function SingleEvent() {
@@ -30,41 +30,62 @@ function SingleEvent() {
         fetchEvent();
     }, [id]);
 
+    // const handleSendSMS = async () => {
+    //     if (!phone || phone.length < 10) {
+    //         setMessage("Please enter a valid phone number.");
+    //         return;
+    //     }
+
+    //     setSending(true);
+    //     try {
+    //         await sendConfirmationSMS(phone, event.title, event.date);
+    //         // console.log(res);
+    //         setMessage("Confirmation SMS sent!");
+    //         // setMessage(response.message)
+    //         await axios.post(`/api/events/${id}/join`, user);
+    //         setMessage("You have joined the event!");
+    //     } catch (err) {
+    //         console.error("Error sending SMS:", err);
+    //         setMessage("Failed to send SMS or join event..");
+    //     } finally {
+    //         setSending(false);
+    //         setTimeout(()=>{
+    //             setMessage(""); 
+    //             setPhone("+91");
+    //         },2000)
+    //     }
+    // };
+
     const handleSendSMS = async () => {
         if (!phone || phone.length < 10) {
             setMessage("Please enter a valid phone number.");
             return;
         }
-
+    
         setSending(true);
+        const username = localStorage.getItem("username"); // You must save this during login
+    
         try {
+            // First: Join the event
+            await joinEvent(id, { username, phone });
+    
+            // Second: Send SMS
             await sendConfirmationSMS(phone, event.title, event.date);
-            // console.log(res);
-            setMessage("Confirmation SMS sent!");
-            // setMessage(response.message)
-            
-            setTimeout(() => {
-                setMessage(""); // Clear the message
-                setPhone("+91"); // Reset phone input to "+91"
-            }, 2000); // Wait 2 seconds before clearing
-
+            setMessage("You have joined! Confirmation SMS sent.");
         } catch (err) {
-            console.error("Error sending SMS:", err);
-
-            setMessage("Failed to send SMS.");
-            setTimeout(() => {
-                setMessage(""); // Clear the error message
-            }, 2000); // Wait 2 seconds before clearing the error
-
+            console.error("Error sending SMS or joining event:", err);
+            setMessage("Failed to join or send SMS.");
         } finally {
-            
             setSending(false);
-            setTimeout(()=>{
-                setMessage(""); 
-            },2000)
-            
+            setTimeout(() => {
+                setMessage("");
+                setPhone("+91");
+            }, 2000);
         }
     };
+    
+    
+      
 
     if (loading) return <p>Loading event details...</p>;
     if (!event) return <p>Event not found.</p>;
@@ -77,9 +98,11 @@ function SingleEvent() {
             <h1>{event.title}</h1>
             <img src={event.image} alt={event.title} className="event-image" />
             
+            <p><strong>Event Host Name: </strong>{event.username}</p>
             <p><strong>Date:</strong> {new Date(event.date).toLocaleString()}</p>
             <p><strong>Description:</strong> {event.description}</p>
             <p><strong>Location:</strong> {event.location}</p>
+
             
             <button onClick={() => setShowPopup(true)} className="join-btn">Join in Event</button>
 

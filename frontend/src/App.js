@@ -45,7 +45,7 @@ function App() {
             <Link className="Home" to="/">Home</Link>
             <Link className="Event" to="/event">Events</Link>
             <Link className="Createvent" to="/create">Create Event</Link>
-            {/* <Link className="Dashboard" to="/dashboard">Dashboard</Link> */}
+            <Link className="Dashboard" to="/dashboard">Dashboard</Link>
             {user ?(
               <button onClick={handleLogout} className="Login">Logout</button>//new
             ):(
@@ -58,7 +58,7 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/event" element={<Event />} />
             <Route path="/create" element={<PrivateRoute user={user}> <CreateEvent /> </PrivateRoute>} />
-            {/* <Route path="/dashboard" element={<Dashboard />} /> */}
+            <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/login" element={<Login setUser={setUser} show={true}/>} />
             <Route path="/event/:id" element={<PrivateRoute user={user}> <SingleEvent /> </PrivateRoute>} />
           </Routes>

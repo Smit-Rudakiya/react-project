@@ -23,6 +23,7 @@ function Login({ setUser, show }) {
         const res = await loginUser({ email: form.email, password: form.password });
         setUser(res.username);
         localStorage.setItem('user', res.username);
+        // console.log(res.username);
         navigate("/");
       } else {
         if (form.password !== form.confirm) return alert("Passwords don't match");
